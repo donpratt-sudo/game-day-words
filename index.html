@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<title>Game Day Words — Allen</title>
+<meta name="description" content="Fantasy-football themed speech and language practice for expressive aphasia. Offline, private, iPad-friendly." />
+
+<!-- PWA / Add to Home Screen -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0e1411" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Game Day Words" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" href="favicon-64.png" />
+
+<style>
+  :root{
+    --bg:#0e1411;            /* near-black, green-tinted */
+    --panel:#16211b;         /* card */
+    --panel-2:#1e2c24;
+    --ink:#f0f5f2;           /* primary text */
+    --ink-dim:#b8c7bf;
+    --green:#00b35a;         /* accessible green (NOT red) */
+    --green-bright:#2ed67a;
+    --green-deep:#0b5c33;
+    --line:#2c3d33;
+    --gold:#e9c46a;          /* accent for "locked pick" */
+    --warn:#ffd166;          /* soft amber, never red for errors */
+    --focus:#7ef0b0;
+    --radius:18px;
+    --tap:64px;              /* base large touch target */
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; height:100%;}
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--ink);
+    font-size:20px;
+    line-height:1.4;
+    -webkit-text-size-adjust:100%;
+    overscroll-behavior:none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .app{max-width:1100px; margin:0 auto; padding:16px; min-height:100%;}
+  h1,h2,h3{margin:0 0 .4em 0; line-height:1.15;}
+  h1{font-size:2rem;}
+  h2{font-size:1.5rem;}
+  p{margin:.3em 0 .8em 0;}
+  .muted{color:var(--ink-dim);}
+  .hidden{display:none !important;}
+  .center{text-align:center;}
+
+  /* Buttons */
+  button{
+    font-family:inherit; font-size:1.15rem; color:var(--ink);
+    background:var(--panel-2); border:2px solid var(--line);
+    border-radius:14px; padding:14px 18px; min-height:var(--tap);
+    cursor:pointer; touch-action:manipulation;
+    transition:transform .05s ease, background .15s ease, border-color .15s ease;
+  }
+  button:active{transform:scale(.97);}
+  button:focus-visible{outline:4px solid var(--focus); outline-offset:2px;}
+  .btn-primary{background:var(--green); border-color:var(--green-bright); color:#04150c; font-weight:700;}
+  .btn-primary:active{background:var(--green-bright);}
+  .btn-ghost{background:transparent;}
+  .btn-big{font-size:1.4rem; padding:20px 26px; min-height:76px; font-weight:700;}
+  .btn-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn-row.stretch button{flex:1 1 auto;}
+
+  /* Top bar */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .logo{width:46px;height:46px;border-radius:12px;background:
+    radial-gradient(circle at 50% 42%, var(--green) 0 32%, transparent 33%),
+    var(--panel-2); border:2px solid var(--line);}
+  .brand .title{font-weight:800; font-size:1.15rem; letter-spacing:.2px;}
+  .brand .sub{font-size:.8rem; color:var(--ink-dim);}
+
+  /* Cards */
+  .card{background:var(--panel); border:2px solid var(--line); border-radius:var(--radius); padding:22px; margin:0 0 16px 0;}
+  .grid{display:grid; gap:16px;}
+  @media(min-width:720px){ .grid.cols-2{grid-template-columns:1fr 1fr;} .grid.cols-3{grid-template-columns:1fr 1fr 1fr;} }
+
+  /* Home menu big tiles */
+  .menu-tile{display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; width:100%;
+    background:var(--panel-2); border:2px solid var(--line); border-radius:var(--radius); padding:26px; min-height:120px;}
+  .menu-tile .big{font-size:1.5rem; font-weight:800;}
+  .menu-tile .small{color:var(--ink-dim); font-size:1rem;}
+  .menu-tile:active{border-color:var(--green);}
+
+  /* Exercise */
+  .cue-line{font-size:1.05rem; color:var(--ink-dim); min-height:1.4em;}
+  .audio-controls{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin:10px 0 6px;}
+  .speaker{width:120px;height:120px;border-radius:50%; border:none; background:var(--green); color:#04150c; font-size:2.4rem; display:flex; align-items:center; justify-content:center; margin:8px auto; box-shadow:0 8px 0 var(--green-deep);}
+  .speaker:active{transform:translateY(4px); box-shadow:0 4px 0 var(--green-deep);}
+  .speaker.speaking{animation:pulse 1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 8px 0 var(--green-deep);}50%{box-shadow:0 8px 0 var(--green-deep), 0 0 0 10px rgba(0,179,90,.18);}}
+
+  .slots{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; padding:16px; background:#0b120e; border:2px dashed var(--line); border-radius:16px; min-height:96px; margin:14px 0;}
+  .slot{min-width:96px; min-height:64px; border-radius:12px; border:2px dashed #33473b; display:flex; align-items:center; justify-content:center; color:var(--ink-dim); font-size:1rem; padding:8px;}
+  .slot.filled{border-style:solid;}
+
+  .bank{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; padding:8px 0 4px;}
+  .tile{background:var(--panel-2); border:2px solid var(--green-deep); color:var(--ink); border-radius:14px;
+    font-size:1.5rem; font-weight:700; padding:18px 22px; min-height:var(--tap); min-width:90px;}
+  .tile.placed{background:var(--green); color:#04150c; border-color:var(--green-bright);}
+  .tile.hintnext{border-color:var(--gold); box-shadow:0 0 0 3px rgba(233,196,106,.4);}
+  .tile.decoy{}
+  /* Motor demand levels */
+  .motor-0 .tile{font-size:1.7rem; padding:22px 30px; min-width:120px;} .motor-0 .bank{gap:22px;} .motor-0 .slots{gap:18px;}
+  .motor-1 .tile{font-size:1.45rem; padding:16px 20px; min-width:96px;} .motor-1 .bank{gap:14px;}
+  .motor-2 .tile{font-size:1.2rem; padding:12px 14px; min-width:72px;} .motor-2 .bank{gap:9px;} .motor-2 .slots{gap:8px;}
+
+  .feedback{min-height:2.2em; text-align:center; font-size:1.3rem; font-weight:700; margin:8px 0;}
+  .feedback.good{color:var(--green-bright);}
+  .feedback.tryagain{color:var(--warn);}
+
+  .pill{display:inline-block; background:var(--panel-2); border:1px solid var(--line); color:var(--ink-dim); border-radius:999px; padding:4px 12px; font-size:.85rem; margin:2px;}
+  .pill.on{background:var(--green-deep); color:var(--ink); border-color:var(--green);}
+
+  /* Lineup */
+  .lineup-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; margin-bottom:10px; background:var(--panel-2);}
+  .lineup-row.locked{border-color:var(--gold);}
+  .lineup-row .pos{font-weight:800; color:var(--green-bright); min-width:56px;}
+  .lineup-row .lock{color:var(--gold); font-weight:700;}
+
+  /* Forms / settings */
+  label{display:block; font-size:.95rem; color:var(--ink-dim); margin:12px 0 4px;}
+  input[type=text], input[type=url], input[type=number], input[type=password], select{
+    width:100%; font-size:1.1rem; padding:14px; border-radius:12px; border:2px solid var(--line);
+    background:#0b120e; color:var(--ink); min-height:56px;}
+  input:focus, select:focus{outline:3px solid var(--focus); border-color:var(--green);}
+  table{width:100%; border-collapse:collapse; font-size:.95rem;}
+  th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  th{color:var(--ink-dim); font-weight:600;}
+  .roster-input{min-height:46px; padding:8px 10px; font-size:1rem;}
+  .row-del{background:transparent; border:2px solid var(--line); min-height:46px; padding:8px 12px;}
+
+  .range-wrap{display:flex; align-items:center; gap:12px;}
+  input[type=range]{flex:1; accent-color:var(--green);}
+  .val{min-width:150px; font-weight:700; color:var(--green-bright);}
+
+  .kpi{display:flex; gap:16px; flex-wrap:wrap;}
+  .kpi .box{flex:1 1 140px; background:var(--panel-2); border:2px solid var(--line); border-radius:14px; padding:16px;}
+  .kpi .num{font-size:2rem; font-weight:800; color:var(--green-bright);}
+  .kpi .lbl{color:var(--ink-dim); font-size:.9rem;}
+
+  canvas{width:100%; height:180px; background:#0b120e; border:2px solid var(--line); border-radius:12px;}
+
+  .banner{background:var(--panel-2); border:2px solid var(--gold); border-radius:12px; padding:12px 14px; color:var(--ink); font-size:.95rem; margin-bottom:14px;}
+  .footer-note{color:var(--ink-dim); font-size:.8rem; text-align:center; padding:20px 0;}
+
+  /* Print summary overlay */
+  #printArea{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{display:block; position:absolute; left:0; top:0; width:100%; color:#000; background:#fff; padding:24px; font-size:12pt;}
+    #printArea h1,#printArea h2{color:#000;}
+    #printArea table{font-size:10pt;}
+    #printArea th,#printArea td{border-bottom:1px solid #999; color:#000;}
+  }
+
+  /* ===== Play Board (v2) ===== */
+  .board-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .units{display:grid;gap:14px;}
+  @media(min-width:860px){.units.three{grid-template-columns:1fr 1fr 1fr;}}
+  .unit{background:var(--panel-2);border:2px solid var(--line);border-radius:14px;padding:12px;}
+  .unit h4{margin:0 0 8px;color:var(--green-bright);font-size:1rem;letter-spacing:.5px;}
+  .spots{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}
+  .slot-spot{min-width:120px;min-height:84px;border:2px dashed #33473b;border-radius:12px;background:#0b120e;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-dim);padding:8px;text-align:center;}
+  .slot-spot .lbl{font-weight:800;color:var(--ink);font-size:1.05rem;}
+  .slot-spot .sub{font-size:.72rem;color:var(--ink-dim);}
+  .slot-spot.filled{border-style:solid;border-color:var(--gold);}
+  .slot-spot.target-hint{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,196,106,.4);}
+  .slot-spot.drop-hot{border-color:var(--green-bright);background:#10251a;}
+  .tokenbank{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:12px;background:#0b120e;border:2px dashed var(--line);border-radius:14px;margin-top:14px;min-height:80px;}
+  .token{background:var(--green);color:#04150c;border:2px solid var(--green-bright);border-radius:14px;font-weight:800;
+    font-size:1.15rem;padding:14px 16px;min-height:60px;min-width:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;}
+  .token .num{font-size:.78rem;font-weight:700;color:#06331d;}
+  .token.selected{outline:4px solid var(--focus);outline-offset:2px;}
+  .token.snapped{background:var(--gold);color:#1a1300;border-color:var(--gold);cursor:default;}
+  .token.dragging{opacity:.55;}
+  .bmotor-0 .token{font-size:1.3rem;padding:18px 22px;min-width:148px;} .bmotor-0 .slot-spot{min-width:152px;min-height:98px;} .bmotor-0 .spots{gap:18px;}
+  .bmotor-1 .token{font-size:1.1rem;padding:14px 16px;min-width:112px;}
+  .bmotor-2 .token{font-size:.98rem;padding:10px 12px;min-width:90px;} .bmotor-2 .slot-spot{min-width:104px;min-height:72px;} .bmotor-2 .spots{gap:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <div class="title">Game Day Words</div>
+        <div class="sub">Speech practice for Allen · offline &amp; private</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="navHome" class="btn-ghost" aria-label="Home">🏠 Home</button>
+    </div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home">
+    <div class="card center">
+      <h1>Hi Allen 👋</h1>
+      <p class="muted">Tap a big button to start. Listen, then build the words.</p>
+    </div>
+    <div class="grid cols-2">
+      <button class="menu-tile" id="startPractice">
+        <span class="big">▶ Sentence Tiles</span>
+        <span class="small">Listen and build sentences. Set this week's lineup.</span>
+      </button>
+      <button class="menu-tile" id="openLineup">
+        <span class="big">🏈 This Week's Lineup</span>
+        <span class="small">See the picks you have locked in.</span>
+      </button>
+    </div>
+    <div class="grid cols-2">
+      <button class="menu-tile" id="openBoardField" style="border-color:var(--green)">
+        <span class="big">🏟️ Play Board — Field</span>
+        <span class="small">Place players on the formation by position.</span>
+      </button>
+      <button class="menu-tile" id="openBoardOrg" style="border-color:var(--green)">
+        <span class="big">📋 Play Board — Depth Chart</span>
+        <span class="small">Sort conference → division → team → roster spot.</span>
+      </button>
+    </div>
+    <div class="grid cols-2">
+      <button class="menu-tile" id="openSettings">
+        <span class="big">⚙️ Roster &amp; Settings</span>
+        <span class="small">Players, league, hand side, audio speed.</span>
+      </button>
+      <button class="menu-tile" id="openTherapist">
+        <span class="big">🔒 Therapist</span>
+        <span class="small">Progress, difficulty limits, export. Passcode.</span>
+      </button>
+    </div>
+    <div class="footer-note">All data stays on this iPad. No accounts. No internet needed.</div>
+  </section>
+
+  <!-- ============ PRACTICE ============ -->
+  <section id="view-practice" class="hidden">
+    <div class="card">
+      <div class="btn-row" style="justify-content:space-between; align-items:center;">
+        <div>
+          <span class="pill" id="pillStage">Warm-up</span>
+          <span class="pill" id="pillProgress">Pick 1</span>
+        </div>
+        <button id="endSession" class="btn-ghost">Finish ✓</button>
+      </div>
+    </div>
+
+    <div class="card center" id="trialCard">
+      <h2 id="trialPrompt">Listen, then build it</h2>
+      <button class="speaker" id="btnPlay" aria-label="Play the sentence">▶</button>
+      <div class="audio-controls">
+        <button id="btnReplay">🔁 Replay</button>
+        <button id="btnPause" class="hidden">⏸ Pause</button>
+        <button id="btnSlow">🐢 Slower</button>
+        <button id="btnCue">💡 Help</button>
+      </div>
+      <div class="cue-line" id="cueLine">Tap ▶ to hear it. Replay as many times as you like.</div>
+
+      <div class="slots" id="slots" aria-label="Your sentence"></div>
+      <div class="bank" id="bank" aria-label="Word choices"></div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="btn-row stretch">
+        <button id="btnClear" class="btn-ghost">↩ Clear</button>
+        <button id="btnDone" class="btn-primary btn-big">Done ✓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LINEUP ============ -->
+  <section id="view-lineup" class="hidden">
+    <div class="card">
+      <h2>🏈 This Week's Lineup</h2>
+      <p class="muted">Every sentence you finish locks a pick.</p>
+      <div id="lineupList"></div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button id="lineupToPractice" class="btn-primary">▶ Keep Practicing</button>
+        <button id="lineupLeagueBtn" class="btn-ghost hidden">Open League ↗</button>
+        <button id="resetWeek" class="btn-ghost">Start New Week</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings" class="hidden">
+    <div class="banner">Seed players below are <b>examples to edit</b> (a mix of Eagles &amp; Utah Utes). Replace them with Allen's real weekly roster.</div>
+
+    <div class="card">
+      <h2>League</h2>
+      <label for="platform">Fantasy platform</label>
+      <select id="platform">
+        <option value="ESPN">ESPN (NFL Fantasy)</option>
+        <option value="Yahoo">Yahoo</option>
+        <option value="Sleeper">Sleeper</option>
+        <option value="CBS">CBS</option>
+        <option value="Other">Other / None</option>
+      </select>
+      <label for="leagueUrl">League URL (optional — opens in browser)</label>
+      <input type="url" id="leagueUrl" placeholder="https://..." />
+    </div>
+
+    <div class="card">
+      <h2>Allen's Roster</h2>
+      <p class="muted">Practice sentences use these players, so reps stay personal.</p>
+      <div style="overflow-x:auto;">
+        <table id="rosterTable">
+          <thead><tr><th>Last name</th><th>#</th><th>Pos</th><th>NFL team</th><th></th></tr></thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button id="addPlayer">＋ Add player</button>
+        <button id="resetSeed" class="btn-ghost">Reset to seed examples</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Comfort &amp; Access</h2>
+      <label>Tile buttons on which side (dominant hand)?</label>
+      <div class="btn-row" id="handToggle">
+        <button data-hand="left">👈 Left</button>
+        <button data-hand="center">Center</button>
+        <button data-hand="right">Right 👉</button>
+      </div>
+      <label for="audioSpeed">Audio speed</label>
+      <div class="range-wrap">
+        <input type="range" id="audioSpeed" min="0.5" max="1.1" step="0.05" />
+        <span class="val" id="audioSpeedVal"></span>
+      </div>
+      <label>Board placement (how Allen moves tokens)</label>
+      <div class="btn-row" id="inputToggle">
+        <button data-input="tap">✋ Tap-to-place (gentler)</button>
+        <button data-input="drag">🖐️ Drag-and-drop</button>
+      </div>
+      <label for="startStage">Starting level</label>
+      <select id="startStage">
+        <option value="numbers">Jersey numbers (easiest)</option>
+        <option value="positions">Positions (QB / RB / WR)</option>
+        <option value="names">Player last names</option>
+        <option value="sentences">Short sentences</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button id="saveSettings" class="btn-primary btn-big">Save</button>
+      <button id="settingsHome" class="btn-ghost">Back</button>
+    </div>
+  </section>
+
+  <!-- ============ THERAPIST GATE ============ -->
+  <section id="view-gate" class="hidden">
+    <div class="card center" style="max-width:460px; margin:40px auto;">
+      <h2>🔒 Therapist Access</h2>
+      <p class="muted">Enter the passcode to view progress and settings.</p>
+      <input type="password" id="passInput" inputmode="numeric" placeholder="Passcode" style="text-align:center; font-size:1.6rem; letter-spacing:.3em;" />
+      <div class="feedback tryagain" id="gateMsg"></div>
+      <div class="btn-row stretch" style="margin-top:8px;">
+        <button id="gateCancel" class="btn-ghost">Cancel</button>
+        <button id="gateEnter" class="btn-primary">Enter</button>
+      </div>
+      <p class="muted" style="font-size:.8rem; margin-top:14px;">Default passcode <b>2468</b> — change it after first use.</p>
+    </div>
+  </section>
+
+  <!-- ============ THERAPIST DASHBOARD ============ -->
+  <section id="view-therapist" class="hidden">
+    <div class="card">
+      <div class="btn-row" style="justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">📊 Progress &amp; Controls</h2>
+        <button id="therapistHome" class="btn-ghost">Done</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Summary</h3>
+      <div class="kpi" id="kpiRow"></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card"><h3>Accuracy over trials</h3><canvas id="chartAcc" width="500" height="180"></canvas></div>
+      <div class="card"><h3>Response latency (s)</h3><canvas id="chartLat" width="500" height="180"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3>Mediate difficulty (set the ceiling)</h3>
+      <p class="muted">The app auto-adjusts by accuracy and speed but never goes above these caps.</p>
+
+      <label>Max sentence length: <span class="val" id="capLenVal"></span></label>
+      <div class="range-wrap"><input type="range" id="capLen" min="3" max="9" step="1" /></div>
+
+      <label>Max audio fading: <span class="val" id="capAudioVal"></span></label>
+      <div class="range-wrap"><input type="range" id="capAudio" min="0" max="3" step="1" /></div>
+
+      <label>Max distractor difficulty: <span class="val" id="capDistVal"></span></label>
+      <div class="range-wrap"><input type="range" id="capDist" min="0" max="3" step="1" /></div>
+
+      <label>Max motor demand: <span class="val" id="capMotorVal"></span></label>
+      <div class="range-wrap"><input type="range" id="capMotor" min="0" max="2" step="1" /></div>
+
+      <label><input type="checkbox" id="autoAdapt" style="width:auto; min-height:auto; transform:scale(1.4); margin-right:8px;" /> Let the app auto-adjust within these caps</label>
+
+      <label>Highest level reached this far: <span class="val" id="currentDials"></span></label>
+      <div class="btn-row" style="margin-top:8px;">
+        <button id="resetDials" class="btn-ghost">Reset live difficulty to easiest</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Export &amp; records</h3>
+      <p class="muted">Data lives only on this iPad. Export to share with the care team.</p>
+      <div class="btn-row">
+        <button id="exportCsv" class="btn-primary">⬇ Export CSV log</button>
+        <button id="printSummary">🖨 Printable summary</button>
+        <button id="clearLog" class="btn-ghost">Erase log…</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Passcode</h3>
+      <label for="newPass">Change passcode (digits)</label>
+      <input type="password" id="newPass" inputmode="numeric" placeholder="New passcode" />
+      <div class="btn-row" style="margin-top:8px;"><button id="savePass" class="btn-primary">Update passcode</button></div>
+      <div class="feedback good" id="passMsg"></div>
+    </div>
+
+    <div class="banner"><b>Note for the care team:</b> This v1 stores everything locally and is passcode-gated on the device. It is <b>not</b> live remote monitoring — see the README for what v2 (secure remote login) requires.</div>
+  </section>
+
+  <!-- ============ PLAY BOARD ============ -->
+  <section id="view-board" class="hidden">
+    <div class="card">
+      <div class="board-toolbar">
+        <div><span class="pill" id="bLayoutPill">Field</span> <span class="pill" id="bProgressPill">Placed: 0</span></div>
+        <div class="btn-row">
+          <button id="bInputToggle" class="btn-ghost">✋ Tap mode</button>
+          <button id="endBoard" class="btn-ghost">Finish ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card center" id="boardCard">
+      <h2 id="bPrompt">Listen, then place the player</h2>
+      <button class="speaker" id="bPlay" aria-label="Play the call">▶</button>
+      <div class="audio-controls">
+        <button id="bReplay">🔁 Replay</button>
+        <button id="bPause" class="hidden">⏸ Pause</button>
+        <button id="bSlow">🐢 Slower</button>
+        <button id="bCue">💡 Help</button>
+      </div>
+      <div class="cue-line" id="bCueLine">Tap ▶ to hear the coach's call.</div>
+      <div id="boardArea">
+        <div class="units" id="bSlots"></div>
+        <div class="tokenbank" id="bBank" aria-label="Players to place"></div>
+      </div>
+      <div class="feedback" id="bFeedback"></div>
+    </div>
+  </section>
+
+  <div id="printArea"></div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================================
+   Game Day Words — offline aphasia therapy PWA (fantasy football theme)
+   Single file, no build step. Data layer is abstracted (see DataAdapter) so a
+   future remote-sync backend (v2) can be added without touching the UI.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1) DATA LAYER  — swap LocalAdapter for a RemoteAdapter in v2 (same interface)
+   ------------------------------------------------------------------------- */
+const NS = "gdw.v1.";               // storage namespace + schema version
+const SCHEMA_VERSION = 1;
+
+const LocalAdapter = {
+  name: "local",
+  load(key, fallback){
+    try{ const raw = localStorage.getItem(NS+key); return raw==null ? fallback : JSON.parse(raw); }
+    catch(e){ return fallback; }
+  },
+  save(key, val){
+    try{ localStorage.setItem(NS+key, JSON.stringify(val)); }catch(e){}
+    // v2 hook: queue the change so a future sync backend can flush it upstream.
+    Sync.queue(key, val);
+  },
+  remove(key){ try{ localStorage.removeItem(NS+key); }catch(e){} }
+};
+
+// v2 sync stub — deliberately inert in v1. Documents the seam for remote sync.
+const Sync = {
+  enabled: false,                    // v2: becomes true once authenticated
+  queue(key /*, val */){
+    if(!this.enabled) return;        // v1: no-op, everything stays on device
+    // v2: push {key, ts, deviceId} to an outbox and POST to backend when online.
+  }
+};
+
+// The single interface the rest of the app talks to. Repoint this in v2.
+const DB = LocalAdapter;
+
+/* ---------------------------------------------------------------------------
+   2) STATE + DEFAULTS
+   ------------------------------------------------------------------------- */
+const SEED_ROSTER = [
+  // Clearly-marked EXAMPLES — a mix of Philadelphia Eagles & Utah Utes.
+  // The family should replace these with Allen's real weekly roster.
+  { last:"Hurts",    num:1,  pos:"QB", team:"PHI" },
+  { last:"Barkley",  num:26, pos:"RB", team:"PHI" },
+  { last:"Brown",    num:11, pos:"WR", team:"PHI" },
+  { last:"Smith",    num:6,  pos:"WR", team:"PHI" },
+  { last:"Goedert",  num:88, pos:"TE", team:"PHI" },
+  { last:"Rising",   num:7,  pos:"QB", team:"UTAH" },
+  { last:"Bernard",  num:2,  pos:"RB", team:"UTAH" }
+];
+
+const DEFAULTS = {
+  settings: {
+    platform: "ESPN",
+    leagueUrl: "",
+    hand: "center",
+    audioSpeed: 0.85,
+    startStage: "numbers",
+    passHash: hashCode("2468"),      // default passcode 2468 (documented)
+    autoAdapt: true,
+    inputMethod: "tap",   // gentler default for fine-motor; therapist can switch to "drag"
+    boardLayout: "field",
+    caps: { len:6, audio:2, dist:2, motor:2 }   // clinician ceiling
+  },
+  dials: { len:3, audio:0, dist:0, motor:0 },    // live difficulty (auto-adjusts up to caps)
+  roster: SEED_ROSTER.slice(),
+  lineup: {},                        // { POS: {last,num,pos,team, ts} }
+  log: [],                           // trial records
+  stage: "numbers"
+};
+
+let S = {
+  settings: DB.load("settings", clone(DEFAULTS.settings)),
+  dials:    DB.load("dials", clone(DEFAULTS.dials)),
+  roster:   DB.load("roster", clone(DEFAULTS.roster)),
+  lineup:   DB.load("lineup", {}),
+  log:      DB.load("log", []),
+  stage:    DB.load("stage", DB.load("settings",DEFAULTS.settings).startStage || "numbers")
+};
+// backfill any missing settings keys (forward-compat)
+S.settings = Object.assign(clone(DEFAULTS.settings), S.settings);
+S.settings.caps = Object.assign(clone(DEFAULTS.settings.caps), S.settings.caps||{});
+
+function persist(){
+  DB.save("settings", S.settings);
+  DB.save("dials", S.dials);
+  DB.save("roster", S.roster);
+  DB.save("lineup", S.lineup);
+  DB.save("log", S.log);
+  DB.save("stage", S.stage);
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function hashCode(str){ let h=0; str=String(str); for(let i=0;i<str.length;i++){h=((h<<5)-h+str.charCodeAt(i))|0;} return h; }
+
+/* ---------------------------------------------------------------------------
+   3) SPEECH (Web Speech API — works offline on iPad)
+   ------------------------------------------------------------------------- */
+const Speech = {
+  supported: (typeof window!=="undefined") && ("speechSynthesis" in window),
+  voice: null,
+  speaking:false,
+  pick(){
+    if(!this.supported) return;
+    const vs = window.speechSynthesis.getVoices()||[];
+    this.voice = vs.find(v=>/en[-_]US/i.test(v.lang) && /Samantha|Alex|female|en-US/i.test(v.name))
+               || vs.find(v=>/^en/i.test(v.lang)) || vs[0] || null;
+  },
+  say(text, rate, onend){
+    if(!this.supported){ if(onend) setTimeout(onend, 400); return; }
+    try{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if(this.voice) u.voice = this.voice;
+      u.rate = rate || S.settings.audioSpeed || 0.85;
+      u.pitch = 1.0; u.lang = (this.voice&&this.voice.lang)||"en-US";
+      u.onstart = ()=>{ this.speaking=true; };
+      u.onend = ()=>{ this.speaking=false; if(onend) onend(); };
+      window.speechSynthesis.speak(u);
+    }catch(e){ if(onend) onend(); }
+  },
+  pause(){ if(this.supported) try{window.speechSynthesis.pause();}catch(e){} },
+  resume(){ if(this.supported) try{window.speechSynthesis.resume();}catch(e){} },
+  stop(){ if(this.supported) try{window.speechSynthesis.cancel();}catch(e){} this.speaking=false; }
+};
+if(Speech.supported){
+  Speech.pick();
+  window.speechSynthesis.onvoiceschanged = ()=>Speech.pick();
+}
+
+/* ---------------------------------------------------------------------------
+   4) SENTENCE / VOCABULARY ENGINE
+   Ladder:  numbers -> positions -> names -> sentences
+   Sentence templates are keyed by word length (3..9) and encode fantasy picks.
+   ------------------------------------------------------------------------- */
+// Templates: tokens are literals or {name}/{pos}/{num}. `pick:true` => finishing
+// this sentence locks that player into the lineup.
+const TEMPLATES = [
+  { len:3, tokens:["Start","{name}","now"], pick:true },
+  { len:3, tokens:["{name}","scores","again"], pick:true },
+  { len:3, tokens:["{name}","runs","hard"], pick:true },
+  { len:4, tokens:["Start","{name}","at","{pos}"], pick:true },
+  { len:4, tokens:["{name}","runs","for","six"], pick:true },
+  { len:4, tokens:["{name}","throws","it","deep"], pick:true },
+  { len:4, tokens:["Put","{name}","in","today"], pick:true },
+  { len:5, tokens:["Start","{name}","at","{pos}","today"], pick:true },
+  { len:5, tokens:["{name}","runs","for","a","touchdown"], pick:true },
+  { len:5, tokens:["{name}","wears","number","{num}","proudly"], pick:true },
+  { len:6, tokens:["Start","{name}","at","{pos}","this","week"], pick:true },
+  { len:6, tokens:["{name}","throws","deep","for","a","score"], pick:true },
+  { len:7, tokens:["Start","{name}","at","{pos}","for","the","win"], pick:true },
+  { len:7, tokens:["{name}","runs","the","ball","in","for","six"], pick:true },
+  { len:8, tokens:["Start","{name}","at","{pos}","and","win","this","week"], pick:true },
+  { len:9, tokens:["Start","{name}","at","{pos}","because","he","wins","the","game"], pick:true }
+];
+
+// Decoy pools for the cueing hierarchy (obvious -> semantically/phonetically close)
+const DECOY_OBVIOUS = ["pizza","blue","seven","happy","chair","fast","green","tall"];
+const FUNCTION_WORDS = ["the","a","at","for","in","to","and","he","it","this","today","now"];
+const VERB_WORDS = ["runs","throws","scores","wins","catches","kicks","starts","plays"];
+const POS_ALL = ["QB","RB","WR","TE","K"];
+
+function rosterByPos(pos){ return S.roster.filter(p=>p.pos===pos); }
+function pickRosterPlayer(){
+  const r = S.roster.length ? S.roster : SEED_ROSTER;
+  return r[Math.floor(Math.random()*r.length)];
+}
+function similarWord(word){
+  // crude phonetic/semantic "near" decoy: same first letter or a teammate name.
+  const names = S.roster.map(p=>p.last).filter(n=>n!==word);
+  const sameLetter = names.filter(n=>n[0].toLowerCase()===String(word)[0].toLowerCase());
+  if(sameLetter.length) return sameLetter[Math.floor(Math.random()*sameLetter.length)];
+  if(names.length) return names[Math.floor(Math.random()*names.length)];
+  // fall back to a similar-length function/verb word
+  return VERB_WORDS[Math.floor(Math.random()*VERB_WORDS.length)];
+}
+
+// Build one trial for the current stage + dials.
+function buildTrial(){
+  const stage = S.stage;
+  const d = S.dials;
+  let target = [];    // array of correct tokens in order
+  let audioText = "";
+  let pickPlayer = null;
+
+  if(stage==="numbers"){
+    const p = pickRosterPlayer();
+    target = [String(p.num)];
+    audioText = "Number " + speakNumber(p.num);
+  } else if(stage==="positions"){
+    const p = pickRosterPlayer();
+    target = [p.pos];
+    audioText = speakPos(p.pos);
+  } else if(stage==="names"){
+    const p = pickRosterPlayer();
+    target = [p.last];
+    audioText = p.last;
+    pickPlayer = p;
+  } else { // sentences
+    const len = clampInt(d.len, 3, 9);
+    // choose a template at or just under desired length
+    let pool = TEMPLATES.filter(t=>t.len===len);
+    if(!pool.length) pool = TEMPLATES.filter(t=>t.len<=len).sort((a,b)=>b.len-a.len);
+    if(!pool.length) pool = TEMPLATES.filter(t=>t.len===3);
+    const t = pool[Math.floor(Math.random()*pool.length)];
+    const p = pickRosterPlayer();
+    pickPlayer = t.pick ? p : null;
+    target = t.tokens.map(tok=>{
+      if(tok==="{name}") return p.last;
+      if(tok==="{pos}") return p.pos;
+      if(tok==="{num}") return String(p.num);
+      return tok;
+    });
+    audioText = target.map(w=> /^\d+$/.test(w) ? speakNumber(+w) : (POS_ALL.includes(w)?speakPos(w):w)).join(" ");
+  }
+
+  const decoys = buildDecoys(target, d.dist, stage);
+  const bank = shuffle(target.concat(decoys));
+
+  return {
+    id: "t"+Date.now()+"_"+Math.floor(Math.random()*1e4),
+    stage, target, audioText, bank, decoys, pickPlayer,
+    dials: clone(d),
+    createdAt: Date.now()
+  };
+}
+
+function buildDecoys(target, distLevel, stage){
+  // distLevel: 0 none, 1 few obvious, 2 more/mixed, 3 similar (hard)
+  const counts = {0:0, 1:1, 2:2, 3:3};
+  let n = counts[clampInt(distLevel,0,3)];
+  if(stage!=="sentences") n = Math.max(n, distLevel===0?2:n); // single-word stages need choices to tap among
+  const out = [];
+  const used = new Set(target.map(String));
+  let guard=0;
+  while(out.length<n && guard++<50){
+    let cand;
+    if(distLevel<=1){
+      if(stage==="numbers") cand = String(randInt(1,99));
+      else if(stage==="positions") cand = POS_ALL[randInt(0,POS_ALL.length-1)];
+      else cand = DECOY_OBVIOUS[randInt(0,DECOY_OBVIOUS.length-1)];
+    } else if(distLevel===2){
+      if(stage==="numbers") cand = String(closeNumber(+target[0]));
+      else if(stage==="positions") cand = POS_ALL[randInt(0,POS_ALL.length-1)];
+      else cand = Math.random()<.5 ? FUNCTION_WORDS[randInt(0,FUNCTION_WORDS.length-1)]
+                                   : VERB_WORDS[randInt(0,VERB_WORDS.length-1)];
+    } else { // 3 — semantically/phonetically close
+      if(stage==="numbers") cand = String(closeNumber(+target[0]));
+      else if(stage==="positions") cand = POS_ALL[randInt(0,POS_ALL.length-1)];
+      else cand = similarWord(target.find(w=>/^[A-Z]/.test(w)) || target[0]);
+    }
+    if(cand!=null && !used.has(String(cand))){ used.add(String(cand)); out.push(String(cand)); }
+  }
+  return out;
+}
+
+function speakNumber(n){ return String(n); }
+function speakPos(p){ const map={QB:"Q B",RB:"R B",WR:"W R",TE:"T E",K:"Kicker"}; return map[p]||p; }
+function closeNumber(n){ const delta = [1,-1,2,-2,10,-10][randInt(0,5)]; let v=n+delta; if(v<0)v=n+2; if(v>99)v=n-2; return v; }
+function randInt(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function clampInt(v,a,b){ v=Math.round(+v||0); return Math.max(a,Math.min(b,v)); }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ---------------------------------------------------------------------------
+   5) DIFFICULTY AUTO-ADJUST (errorless-friendly, capped by clinician)
+   ------------------------------------------------------------------------- */
+function recentStats(k){
+  const last = S.log.slice(-k);
+  if(!last.length) return { acc:1, latency:0, n:0 };
+  const acc = last.reduce((s,t)=>s+(t.correct?1:0),0)/last.length;
+  const lat = median(last.map(t=>t.latencyMs).filter(x=>x>0)) || 0;
+  return { acc, latency:lat, n:last.length };
+}
+function median(a){ if(!a.length) return 0; const b=a.slice().sort((x,y)=>x-y); const m=Math.floor(b.length/2); return b.length%2?b[m]:(b[m-1]+b[m])/2; }
+
+// Called after each completed trial. Nudges one dial up or down within caps.
+function autoAdjust(){
+  if(!S.settings.autoAdapt) return;
+  const caps = S.settings.caps;
+  const st = recentStats(4);
+  if(st.n < 3) return;                          // need a little history first
+  const fastEnough = st.latency>0 ? st.latency < 6000 : true;
+
+  if(st.acc >= 0.8 && fastEnough){
+    // step up the "cheapest" dial that is below its cap
+    const order = ["len","dist","audio","motor"];
+    for(const key of order){
+      const max = key==="len"?9:(key==="motor"?2:3);
+      const cap = Math.min(caps[key], max);
+      if(S.dials[key] < cap){ S.dials[key]++; break; }
+    }
+    // graduate from warm-up stages once the single-word target is solid
+    maybeAdvanceStage(st.acc);
+  } else if(st.acc <= 0.4){
+    // ease back the "hardest" dial that is above floor
+    const order = ["motor","audio","dist","len"];
+    for(const key of order){
+      const floor = key==="len"?3:0;
+      if(S.dials[key] > floor){ S.dials[key]--; break; }
+    }
+  }
+  persist();
+}
+
+function maybeAdvanceStage(acc){
+  const order = ["numbers","positions","names","sentences"];
+  const i = order.indexOf(S.stage);
+  if(i<0 || i>=order.length-1) return;
+  // advance a warm-up stage after a short run of strong single-word accuracy
+  const recent = S.log.slice(-4).filter(t=>t.stage===S.stage);
+  if(recent.length>=3 && recent.every(t=>t.correct)){
+    S.stage = order[i+1];
+    persist();
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   6) TRIAL RUNTIME (audio controls, tap-to-place, cues, scoring, logging)
+   ------------------------------------------------------------------------- */
+let CUR = null;               // current trial
+let SESSION = null;           // {id, startedAt, trials, correct}
+let trialRuntime = null;      // per-trial mutable stuff
+
+function startSession(){
+  SESSION = { id:"s"+Date.now(), startedAt:Date.now(), trials:0, correct:0 };
+  nextTrial();
+}
+function endSession(){
+  Speech.stop();
+  showView("lineup");
+  renderLineup();
+  SESSION = null;
+}
+
+function nextTrial(){
+  CUR = buildTrial();
+  trialRuntime = {
+    placed: [],              // array of {word, fromBankIndex}
+    replays: 0,
+    cueLevel: 0,
+    shownAt: Date.now(),
+    audioEndedAt: 0,
+    firstResponseAt: 0,
+    autoPlayed:false
+  };
+  renderTrial();
+  applyMotor();
+  // audio support dial: 0-1 autoplay; 2 one autoplay then fade; 3 no autoplay (faded)
+  const audioLevel = S.dials.audio;
+  updateStagePills();
+  if(audioLevel <= 2){
+    setTimeout(()=>{ playAudio(true); }, 250);
+  } else {
+    el("cueLine").textContent = "Tap ▶ when you're ready to listen.";
+  }
+}
+
+function renderTrial(){
+  el("trialPrompt").textContent = promptForStage(CUR.stage);
+  el("feedback").textContent = ""; el("feedback").className="feedback";
+  const slots = el("slots"); slots.innerHTML="";
+  for(let i=0;i<CUR.target.length;i++){
+    const s = document.createElement("div");
+    s.className="slot"; s.dataset.index=i; s.textContent = (i+1);
+    s.addEventListener("click", ()=>onSlotTap(i));
+    slots.appendChild(s);
+  }
+  const bank = el("bank"); bank.innerHTML="";
+  CUR.bank.forEach((w, idx)=>{
+    const b=document.createElement("button");
+    b.className="tile"; b.dataset.bank=idx; b.textContent=w;
+    b.setAttribute("aria-label","word "+w);
+    b.addEventListener("click", ()=>onTileTap(idx, b));
+    bank.appendChild(b);
+  });
+  el("btnPause").classList.add("hidden");
+}
+
+function promptForStage(stage){
+  return ({
+    numbers:"Listen — tap the number",
+    positions:"Listen — tap the position",
+    names:"Listen — tap the player",
+    sentences:"Listen, then build the sentence"
+  })[stage] || "Listen, then build it";
+}
+
+function onTileTap(bankIdx, btn){
+  if(!CUR) return;
+  if(btn.classList.contains("placed")) return;           // already used
+  // find next empty slot
+  const nextEmpty = CUR.target.findIndex((_,i)=> !trialRuntime.placed[i]);
+  if(nextEmpty<0) return;                                 // all slots full
+  const word = CUR.bank[bankIdx];
+  trialRuntime.placed[nextEmpty] = { word, bankIdx };
+  btn.classList.add("placed"); btn.disabled=false;        // errorless: stays visible
+  markFirstResponse();
+  paintSlots();
+  clearHintHighlight();
+}
+
+function onSlotTap(i){
+  // tap a filled slot to send its tile back
+  const p = trialRuntime.placed[i];
+  if(!p) return;
+  trialRuntime.placed[i]=undefined;
+  const btn = document.querySelector('.tile[data-bank="'+p.bankIdx+'"]');
+  if(btn) btn.classList.remove("placed");
+  paintSlots();
+}
+
+function paintSlots(){
+  const slots = el("slots").children;
+  for(let i=0;i<slots.length;i++){
+    const p = trialRuntime.placed[i];
+    slots[i].textContent = p ? p.word : (i+1);
+    slots[i].classList.toggle("filled", !!p);
+  }
+}
+function clearHintHighlight(){ document.querySelectorAll(".tile.hintnext").forEach(t=>t.classList.remove("hintnext")); }
+
+function markFirstResponse(){
+  if(!trialRuntime.firstResponseAt){
+    const base = trialRuntime.audioEndedAt || trialRuntime.shownAt;
+    trialRuntime.firstResponseAt = Date.now();
+    trialRuntime.latencyMs = Math.max(0, trialRuntime.firstResponseAt - base);
+  }
+}
+
+/* ---- audio controls ---- */
+function playAudio(isAuto){
+  if(!CUR) return;
+  if(!isAuto) trialRuntime.replays++;
+  el("btnPlay").classList.add("speaking");
+  el("btnPause").classList.remove("hidden");
+  el("cueLine").textContent = "🔊 Listening… replay as many times as you like.";
+  Speech.say(CUR.audioText, S.settings.audioSpeed, ()=>{
+    el("btnPlay").classList.remove("speaking");
+    el("btnPause").classList.add("hidden");
+    if(!trialRuntime.audioEndedAt) trialRuntime.audioEndedAt = Date.now();
+    el("cueLine").textContent = "Now build it. Tap the words in order.";
+  });
+}
+function replayAudio(){ playAudio(false); }
+function slowAudio(){ trialRuntime.replays++; Speech.say(CUR.audioText, 0.55); }
+function pauseAudio(){
+  if(Speech.speaking){ Speech.pause(); el("btnPause").textContent="▶ Resume"; }
+  else { Speech.resume(); el("btnPause").textContent="⏸ Pause"; }
+}
+
+/* ---- graduated cue hierarchy (on request; errorless) ---- */
+function giveCue(){
+  trialRuntime.cueLevel = Math.min(4, trialRuntime.cueLevel+1);
+  const lvl = trialRuntime.cueLevel;
+  const nextIdx = CUR.target.findIndex((_,i)=>!trialRuntime.placed[i]);
+  if(lvl===1){
+    el("cueLine").textContent = "Listen again, slowly.";
+    Speech.say(CUR.audioText, 0.5);
+  } else if(lvl===2){
+    el("cueLine").textContent = "The next word is highlighted in the choices.";
+    highlightNextCorrect(nextIdx);
+  } else if(lvl===3){
+    const w = CUR.target[nextIdx];
+    el("cueLine").textContent = w ? ('Next word starts with "'+String(w)[0]+'"') : "Almost there.";
+    highlightNextCorrect(nextIdx);
+  } else {
+    el("cueLine").textContent = "Here is the answer — build it to match.";
+    Speech.say(CUR.audioText, 0.6);
+    highlightNextCorrect(nextIdx);
+  }
+}
+function highlightNextCorrect(nextIdx){
+  clearHintHighlight();
+  if(nextIdx<0) return;
+  const w = CUR.target[nextIdx];
+  const btn = Array.from(document.querySelectorAll(".tile")).find(b=>!b.classList.contains("placed") && b.textContent===String(w));
+  if(btn) btn.classList.add("hintnext");
+}
+
+function clearPlaced(){
+  trialRuntime.placed = [];
+  document.querySelectorAll(".tile.placed").forEach(b=>b.classList.remove("placed"));
+  paintSlots();
+}
+
+/* ---- scoring + logging ---- */
+function submitTrial(){
+  if(!CUR) return;
+  const placedWords = CUR.target.map((_,i)=> trialRuntime.placed[i] ? trialRuntime.placed[i].word : null);
+  const filled = placedWords.filter(x=>x!=null).length;
+  if(filled < CUR.target.length){
+    el("feedback").textContent = "Fill every box — tap more words. (No rush 🙂)";
+    el("feedback").className="feedback tryagain";
+    return;
+  }
+  let correctSlots=0;
+  for(let i=0;i<CUR.target.length;i++){ if(placedWords[i]===CUR.target[i]) correctSlots++; }
+  const correct = correctSlots===CUR.target.length;
+  const accuracy = correctSlots/CUR.target.length;
+
+  const rec = logTrial(correct, accuracy);
+
+  if(SESSION){ SESSION.trials++; if(correct) SESSION.correct++; }
+
+  if(correct){
+    el("feedback").textContent = "✅ Nice! " + (CUR.pickPlayer ? (CUR.pickPlayer.last+" is locked in.") : "");
+    el("feedback").className="feedback good";
+    if(CUR.pickPlayer) lockPick(CUR.pickPlayer);
+    Speech.say("Nice. " + CUR.audioText, 0.9);
+    autoAdjust();
+    setTimeout(()=>{ if(SESSION) nextTrial(); }, 1400);
+  } else {
+    // errorless: no penalty, gentle re-cue, let them fix it
+    el("feedback").textContent = "So close — tap 💡 Help or fix a box, then Done.";
+    el("feedback").className="feedback tryagain";
+    highlightFirstWrong(placedWords);
+  }
+  return rec;
+}
+function highlightFirstWrong(placedWords){
+  for(let i=0;i<CUR.target.length;i++){
+    if(placedWords[i]!==CUR.target[i]){
+      const slot = el("slots").children[i];
+      if(slot){ slot.style.borderColor="var(--warn)"; setTimeout(()=>slot.style.borderColor="", 1200); }
+      break;
+    }
+  }
+}
+
+function logTrial(correct, accuracy){
+  const rt = trialRuntime;
+  const rec = {
+    id: CUR.id,
+    ts: new Date().toISOString(),
+    sessionId: SESSION ? SESSION.id : null,
+    stage: CUR.stage,
+    sentence: CUR.target.join(" "),
+    targetLength: CUR.target.length,
+    correct: !!correct,
+    accuracy: +accuracy.toFixed(3),
+    latencyMs: rt.latencyMs || 0,          // audio-end -> first tap
+    completionMs: Date.now() - (rt.audioEndedAt || rt.shownAt),
+    replays: rt.replays,
+    cueLevel: rt.cueLevel,
+    dialLen: CUR.dials.len,
+    dialAudio: CUR.dials.audio,
+    dialDist: CUR.dials.dist,
+    dialMotor: CUR.dials.motor,
+    player: CUR.pickPlayer ? CUR.pickPlayer.last : "",
+    mode: "sentence", targetSlot: "", inputMethod: ""
+  };
+  S.log.push(rec);
+  DB.save("log", S.log);
+  return rec;
+}
+
+function lockPick(p){
+  S.lineup[p.pos] = { last:p.last, num:p.num, pos:p.pos, team:p.team, ts:Date.now() };
+  DB.save("lineup", S.lineup);
+}
+
+/* ---------------------------------------------------------------------------
+   7) VIEWS + RENDERING
+   ------------------------------------------------------------------------- */
+function el(id){ return document.getElementById(id); }
+const VIEWS = ["home","practice","lineup","settings","gate","therapist","board"];
+function showView(v){
+  VIEWS.forEach(x=> el("view-"+x).classList.toggle("hidden", x!==v));
+  if(typeof window!=="undefined") window.scrollTo(0,0);
+}
+
+function applyMotor(){
+  const m = clampInt(S.dials.motor,0,2);
+  const card = el("trialCard");
+  card.classList.remove("motor-0","motor-1","motor-2");
+  card.classList.add("motor-"+m);
+  // hand side: order bank flex direction
+  const bank = el("bank");
+  bank.style.justifyContent = S.settings.hand==="left" ? "flex-start"
+                            : S.settings.hand==="right" ? "flex-end" : "center";
+}
+function updateStagePills(){
+  el("pillStage").textContent = ({numbers:"Numbers",positions:"Positions",names:"Names",sentences:"Sentences"})[S.stage]||"Warm-up";
+  const filled = Object.keys(S.lineup).length;
+  el("pillProgress").textContent = "Lineup: "+filled+" locked";
+}
+
+function renderLineup(){
+  const wrap = el("lineupList"); wrap.innerHTML="";
+  const order = ["QB","RB","WR","TE","K"];
+  const positions = order.filter(pos=> S.roster.some(p=>p.pos===pos) || S.lineup[pos]);
+  if(!positions.length){ wrap.innerHTML='<p class="muted">No positions yet — add players in Settings.</p>'; }
+  positions.forEach(pos=>{
+    const pick = S.lineup[pos];
+    const row=document.createElement("div");
+    row.className="lineup-row"+(pick?" locked":"");
+    row.innerHTML = '<span class="pos">'+pos+'</span>'+
+      '<span style="flex:1">'+(pick? (pick.last+' · #'+pick.num+' · '+pick.team) : '<span class="muted">not set</span>')+'</span>'+
+      '<span class="lock">'+(pick?'🔒 locked':'')+'</span>';
+    wrap.appendChild(row);
+  });
+  const btn = el("lineupLeagueBtn");
+  if(S.settings.leagueUrl){ btn.classList.remove("hidden"); }
+  else btn.classList.add("hidden");
+}
+
+/* ---- settings / roster ---- */
+function renderSettings(){
+  el("platform").value = S.settings.platform;
+  el("leagueUrl").value = S.settings.leagueUrl||"";
+  el("audioSpeed").value = S.settings.audioSpeed;
+  el("audioSpeedVal").textContent = speedLabel(S.settings.audioSpeed);
+  el("startStage").value = S.settings.startStage;
+  document.querySelectorAll("#handToggle button").forEach(b=>{
+    b.classList.toggle("btn-primary", b.dataset.hand===S.settings.hand);
+  });
+  renderRoster();
+}
+function speedLabel(v){ v=+v; return (v<=0.6?"Very slow":v<=0.8?"Slow":v<=0.95?"Comfortable":"Normal")+" ("+v.toFixed(2)+"×)"; }
+function renderRoster(){
+  const body = el("rosterBody"); body.innerHTML="";
+  S.roster.forEach((p,idx)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML =
+      '<td><input class="roster-input" data-i="'+idx+'" data-k="last" value="'+escapeAttr(p.last)+'"></td>'+
+      '<td><input class="roster-input" data-i="'+idx+'" data-k="num" inputmode="numeric" style="width:70px" value="'+escapeAttr(p.num)+'"></td>'+
+      '<td><input class="roster-input" data-i="'+idx+'" data-k="pos" style="width:70px" value="'+escapeAttr(p.pos)+'"></td>'+
+      '<td><input class="roster-input" data-i="'+idx+'" data-k="team" style="width:90px" value="'+escapeAttr(p.team)+'"></td>'+
+      '<td><button class="row-del" data-del="'+idx+'">✕</button></td>';
+    body.appendChild(tr);
+  });
+  body.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("change", e=>{
+      const i=+e.target.dataset.i, k=e.target.dataset.k; let v=e.target.value;
+      if(k==="num") v = v.replace(/[^0-9]/g,"")||0, v=+v;
+      if(k==="pos") v = v.toUpperCase().slice(0,3);
+      S.roster[i][k]=v;
+    });
+  });
+  body.querySelectorAll("[data-del]").forEach(b=> b.addEventListener("click", e=>{
+    S.roster.splice(+e.target.dataset.del,1); renderRoster();
+  }));
+}
+function escapeAttr(s){ return String(s==null?"":s).replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+/* ---- therapist dashboard ---- */
+function renderTherapist(){
+  const log = S.log;
+  const n = log.length;
+  const correct = log.filter(t=>t.correct).length;
+  const acc = n? Math.round(100*correct/n):0;
+  const lat = median(log.map(t=>t.latencyMs).filter(x=>x>0));
+  const stageReached = ({numbers:1,positions:2,names:3,sentences:4})[S.stage]||1;
+  const sessions = new Set(log.map(t=>t.sessionId).filter(Boolean)).size;
+
+  el("kpiRow").innerHTML =
+    kpi(n, "Trials logged") +
+    kpi(acc+"%", "Overall accuracy") +
+    kpi((lat/1000?(lat/1000).toFixed(1):"–")+"s", "Median latency") +
+    kpi(sessions, "Sessions") +
+    kpi(S.stage, "Current level") +
+    kpi(Object.keys(S.lineup).length, "Picks locked");
+
+  drawLine("chartAcc", log.map(t=>t.accuracy*100), 0, 100, "%");
+  drawLine("chartLat", log.map(t=>Math.min(15,(t.latencyMs||0)/1000)), 0, 15, "s");
+
+  // caps
+  const c=S.settings.caps;
+  el("capLen").value=c.len; el("capLenVal").textContent=c.len+" words";
+  el("capAudio").value=c.audio; el("capAudioVal").textContent=audioLabel(c.audio);
+  el("capDist").value=c.dist; el("capDistVal").textContent=distLabel(c.dist);
+  el("capMotor").value=c.motor; el("capMotorVal").textContent=motorLabel(c.motor);
+  el("autoAdapt").checked = !!S.settings.autoAdapt;
+  el("currentDials").textContent =
+    "len "+S.dials.len+" · audio "+audioLabel(S.dials.audio)+" · distractors "+distLabel(S.dials.dist)+" · motor "+motorLabel(S.dials.motor);
+}
+function kpi(num,lbl){ return '<div class="box"><div class="num">'+num+'</div><div class="lbl">'+lbl+'</div></div>'; }
+function audioLabel(v){ return ["Unlimited replays","3 replays","1 replay then fade","No autoplay (faded)"][clampInt(v,0,3)]; }
+function distLabel(v){ return ["None","Few obvious","More / mixed","Similar (hard)"][clampInt(v,0,3)]; }
+function motorLabel(v){ return ["Large & wide","Medium","Small & close"][clampInt(v,0,2)]; }
+
+function drawLine(canvasId, data, min, max, unit){
+  const cv = el(canvasId); if(!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d"); if(!ctx) return;
+  const W=cv.width=cv.clientWidth||500, H=cv.height=180;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="#2c3d33"; ctx.lineWidth=1;
+  for(let g=0; g<=4; g++){ const y=10+(H-30)*g/4; ctx.beginPath(); ctx.moveTo(36,y); ctx.lineTo(W-8,y); ctx.stroke();
+    ctx.fillStyle="#7c9186"; ctx.font="11px sans-serif"; ctx.fillText(Math.round(max-(max-min)*g/4)+unit, 2, y+4); }
+  if(!data.length){ ctx.fillStyle="#7c9186"; ctx.fillText("No data yet", W/2-30, H/2); return; }
+  const x0=36, x1=W-8, plot=data.slice(-40);
+  const xstep = plot.length>1 ? (x1-x0)/(plot.length-1) : 0;
+  const ytop=10, ybot=H-20;
+  const yf = v => ybot-(ybot-ytop)*((v-min)/(max-min||1));
+  // trend line
+  ctx.strokeStyle="#2ed67a"; ctx.lineWidth=3; ctx.beginPath();
+  plot.forEach((v,i)=>{ const x=x0+xstep*i, y=yf(v); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  ctx.fillStyle="#2ed67a";
+  plot.forEach((v,i)=>{ const x=x0+xstep*i, y=yf(v); ctx.beginPath(); ctx.arc(x,y,3,0,7); ctx.fill(); });
+}
+
+/* ---- CSV export + printable summary ---- */
+function toCSV(){
+  const cols = ["ts","sessionId","stage","sentence","targetLength","correct","accuracy","latencyMs","completionMs","replays","cueLevel","dialLen","dialAudio","dialDist","dialMotor","player","mode","targetSlot","inputMethod"];
+  const head = cols.join(",");
+  const rows = S.log.map(r=> cols.map(c=>{
+    let v=r[c]; if(v==null) v="";
+    v=String(v); if(/[",\n]/.test(v)) v='"'+v.replace(/"/g,'""')+'"'; return v;
+  }).join(","));
+  return [head].concat(rows).join("\n");
+}
+function downloadCSV(){
+  const csv = toCSV();
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="game-day-words_log_"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 3000);
+  return csv;
+}
+function buildPrintSummary(){
+  const n=S.log.length, correct=S.log.filter(t=>t.correct).length;
+  const acc=n?Math.round(100*correct/n):0;
+  const lat=median(S.log.map(t=>t.latencyMs).filter(x=>x>0));
+  const byStage={};
+  S.log.forEach(t=>{ (byStage[t.stage]=byStage[t.stage]||{n:0,c:0}); byStage[t.stage].n++; if(t.correct)byStage[t.stage].c++; });
+  const sessions={};
+  S.log.forEach(t=>{ if(!t.sessionId)return; (sessions[t.sessionId]=sessions[t.sessionId]||{n:0,c:0,first:t.ts,last:t.ts}); sessions[t.sessionId].n++; if(t.correct)sessions[t.sessionId].c++; sessions[t.sessionId].last=t.ts; });
+  let html = '<h1>Game Day Words — Progress Summary</h1>';
+  html += '<p>Client: <b>Allen</b> · Generated: '+new Date().toLocaleString()+'</p>';
+  html += '<h2>Overview</h2><table><tr><th>Trials</th><th>Accuracy</th><th>Median latency</th><th>Current level</th><th>Sessions</th></tr>'+
+          '<tr><td>'+n+'</td><td>'+acc+'%</td><td>'+(lat?(lat/1000).toFixed(1)+'s':'–')+'</td><td>'+S.stage+'</td><td>'+Object.keys(sessions).length+'</td></tr></table>';
+  html += '<h2>By level</h2><table><tr><th>Level</th><th>Trials</th><th>Accuracy</th></tr>';
+  Object.keys(byStage).forEach(s=>{ const o=byStage[s]; html+='<tr><td>'+s+'</td><td>'+o.n+'</td><td>'+Math.round(100*o.c/o.n)+'%</td></tr>'; });
+  html += '</table>';
+  html += '<h2>Sessions (dose)</h2><table><tr><th>Start</th><th>Trials</th><th>Accuracy</th></tr>';
+  Object.keys(sessions).forEach(id=>{ const o=sessions[id]; html+='<tr><td>'+new Date(o.first).toLocaleString()+'</td><td>'+o.n+'</td><td>'+Math.round(100*o.c/o.n)+'%</td></tr>'; });
+  html += '</table>';
+  html += '<h2>Difficulty caps (clinician-set)</h2><p>Max length '+S.settings.caps.len+' words · audio '+audioLabel(S.settings.caps.audio)+' · distractors '+distLabel(S.settings.caps.dist)+' · motor '+motorLabel(S.settings.caps.motor)+'</p>';
+  html += '<p style="margin-top:20px;font-size:10pt;color:#444">On-device record. Not remote-monitored. Passcode-gated. v1.</p>';
+  return html;
+}
+
+/* ---------------------------------------------------------------------------
+   8) EVENT WIRING
+   ------------------------------------------------------------------------- */
+function wire(){
+  // nav
+  el("navHome").addEventListener("click", ()=>{ Speech.stop(); showView("home"); });
+  el("startPractice").addEventListener("click", ()=>{ warmSpeech(); showView("practice"); startSession(); });
+  el("openLineup").addEventListener("click", ()=>{ showView("lineup"); renderLineup(); });
+  el("openSettings").addEventListener("click", ()=>{ showView("settings"); renderSettings(); });
+  el("openTherapist").addEventListener("click", ()=>{ showView("gate"); el("passInput").value=""; el("gateMsg").textContent=""; });
+
+  // practice
+  el("btnPlay").addEventListener("click", ()=>{ warmSpeech(); replayAudio(); });
+  el("btnReplay").addEventListener("click", replayAudio);
+  el("btnSlow").addEventListener("click", slowAudio);
+  el("btnPause").addEventListener("click", pauseAudio);
+  el("btnCue").addEventListener("click", giveCue);
+  el("btnClear").addEventListener("click", clearPlaced);
+  el("btnDone").addEventListener("click", submitTrial);
+  el("endSession").addEventListener("click", endSession);
+
+  // lineup
+  el("lineupToPractice").addEventListener("click", ()=>{ showView("practice"); if(!SESSION) startSession(); });
+  el("resetWeek").addEventListener("click", ()=>{ if(confirm("Start a new week? This clears locked picks (progress log is kept).")){ S.lineup={}; DB.save("lineup",S.lineup); renderLineup(); } });
+  el("lineupLeagueBtn").addEventListener("click", ()=>{ if(S.settings.leagueUrl) window.open(S.settings.leagueUrl,"_blank","noopener"); });
+
+  // settings
+  el("addPlayer").addEventListener("click", ()=>{ S.roster.push({last:"Player",num:0,pos:"WR",team:""}); renderRoster(); });
+  el("resetSeed").addEventListener("click", ()=>{ if(confirm("Reset roster to seed examples?")){ S.roster=clone(SEED_ROSTER); renderRoster(); } });
+  el("audioSpeed").addEventListener("input", e=>{ S.settings.audioSpeed=+e.target.value; el("audioSpeedVal").textContent=speedLabel(+e.target.value); });
+  document.querySelectorAll("#handToggle button").forEach(b=> b.addEventListener("click", ()=>{ S.settings.hand=b.dataset.hand; document.querySelectorAll("#handToggle button").forEach(x=>x.classList.toggle("btn-primary",x===b)); }));
+  el("saveSettings").addEventListener("click", ()=>{
+    S.settings.platform=el("platform").value;
+    S.settings.leagueUrl=el("leagueUrl").value.trim();
+    S.settings.startStage=el("startStage").value;
+    S.stage = S.settings.startStage;      // reset current stage to chosen start
+    persist();
+    el("saveSettings").textContent="Saved ✓"; setTimeout(()=>el("saveSettings").textContent="Save",1200);
+  });
+  el("settingsHome").addEventListener("click", ()=>{ persist(); showView("home"); });
+
+  // gate
+  el("gateEnter").addEventListener("click", tryEnterTherapist);
+  el("passInput").addEventListener("keydown", e=>{ if(e.key==="Enter") tryEnterTherapist(); });
+  el("gateCancel").addEventListener("click", ()=>showView("home"));
+
+  // therapist
+  el("therapistHome").addEventListener("click", ()=>showView("home"));
+  el("capLen").addEventListener("input", e=>{ S.settings.caps.len=+e.target.value; el("capLenVal").textContent=e.target.value+" words"; clampDials(); DB.save("settings",S.settings); });
+  el("capAudio").addEventListener("input", e=>{ S.settings.caps.audio=+e.target.value; el("capAudioVal").textContent=audioLabel(+e.target.value); clampDials(); DB.save("settings",S.settings); });
+  el("capDist").addEventListener("input", e=>{ S.settings.caps.dist=+e.target.value; el("capDistVal").textContent=distLabel(+e.target.value); clampDials(); DB.save("settings",S.settings); });
+  el("capMotor").addEventListener("input", e=>{ S.settings.caps.motor=+e.target.value; el("capMotorVal").textContent=motorLabel(+e.target.value); clampDials(); DB.save("settings",S.settings); });
+  el("autoAdapt").addEventListener("change", e=>{ S.settings.autoAdapt=e.target.checked; DB.save("settings",S.settings); });
+  el("resetDials").addEventListener("click", ()=>{ S.dials=clone(DEFAULTS.dials); persist(); renderTherapist(); });
+  el("exportCsv").addEventListener("click", downloadCSV);
+  el("printSummary").addEventListener("click", ()=>{ el("printArea").innerHTML=buildPrintSummary(); window.print(); });
+  el("clearLog").addEventListener("click", ()=>{ if(confirm("Erase ALL trial logs? This cannot be undone.")){ S.log=[]; DB.save("log",S.log); renderTherapist(); } });
+  el("savePass").addEventListener("click", ()=>{
+    const v=el("newPass").value.trim();
+    if(v.length<3){ el("passMsg").textContent="Use at least 3 digits."; el("passMsg").className="feedback tryagain"; return; }
+    S.settings.passHash=hashCode(v); DB.save("settings",S.settings); el("newPass").value="";
+    el("passMsg").textContent="Passcode updated ✓"; el("passMsg").className="feedback good";
+  });
+}
+function clampDials(){
+  const c=S.settings.caps;
+  S.dials.len=Math.min(S.dials.len, Math.max(3,c.len));
+  S.dials.audio=Math.min(S.dials.audio, c.audio);
+  S.dials.dist=Math.min(S.dials.dist, c.dist);
+  S.dials.motor=Math.min(S.dials.motor, c.motor);
+}
+function tryEnterTherapist(){
+  const v=el("passInput").value.trim();
+  if(hashCode(v)===S.settings.passHash){ showView("therapist"); renderTherapist(); }
+  else { el("gateMsg").textContent="Incorrect passcode."; }
+}
+function warmSpeech(){ // iOS needs a gesture to unlock audio
+  if(Speech.supported && !Speech.voice) Speech.pick();
+  if(Speech.supported){ try{ const u=new SpeechSynthesisUtterance(" "); u.volume=0; window.speechSynthesis.speak(u);}catch(e){} }
+}
+
+/* ---------------------------------------------------------------------------
+   9) BOOT + service worker
+   ------------------------------------------------------------------------- */
+function boot(){
+  wire();
+  wireBoard();
+  S.stage = S.stage || S.settings.startStage || "numbers";
+  showView("home");
+}
+if(typeof document!=="undefined"){
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+}
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+
+/* ===========================================================================
+   PLAY BOARD MODE (v2)  — coach's field / depth-chart placement.
+   Two layouts, chosen in-app:  "field"  and  "org".
+   Shares the offline speech engine, difficulty dials + caps, cue hierarchy,
+   black/green theme, and therapist logging with the sentence-tile mode.
+   ========================================================================= */
+
+let boardLayout = (S.settings && S.settings.boardLayout) || "field";  // runtime-selectable
+let BCUR = null;        // current board trial
+let bRuntime = null;    // per-trial mutable
+
+// ---- position label helper ----
+const POSLONG = { QB:"quarterback", RB:"running back", WR:"wide receiver", TE:"tight end",
+  OL:"offensive line", DL:"defensive line", LB:"linebacker", CB:"cornerback", S:"safety",
+  K:"kicker", P:"punter", LS:"long snapper", RET:"returner" };
+
+// ---- Field slots (labeled formation spots), grouped by unit ----
+const FIELD_SLOTS = [
+  {id:"o-qb",pos:"QB",group:"OFFENSE",label:"QB"},
+  {id:"o-rb",pos:"RB",group:"OFFENSE",label:"RB"},
+  {id:"o-wr",pos:"WR",group:"OFFENSE",label:"WR"},
+  {id:"o-te",pos:"TE",group:"OFFENSE",label:"TE"},
+  {id:"o-ol",pos:"OL",group:"OFFENSE",label:"OL"},
+  {id:"d-dl",pos:"DL",group:"DEFENSE",label:"DL"},
+  {id:"d-lb",pos:"LB",group:"DEFENSE",label:"LB"},
+  {id:"d-cb",pos:"CB",group:"DEFENSE",label:"CB"},
+  {id:"d-s", pos:"S", group:"DEFENSE",label:"S"},
+  {id:"s-k", pos:"K", group:"SPECIAL",label:"K"},
+  {id:"s-p", pos:"P", group:"SPECIAL",label:"P"},
+  {id:"s-ls",pos:"LS",group:"SPECIAL",label:"LS"},
+  {id:"s-ret",pos:"RET",group:"SPECIAL",label:"RET"}
+];
+
+// ---- SAMPLE / fictional players for defense & special teams (clearly example seeds) ----
+// Offense comes from S.roster (editable Eagles/Utes seeds). These fill the rest.
+const SAMPLE_PLAYERS = [
+  {last:"Kessler", num:55, pos:"DL", team:"SAMPLE", sample:true},
+  {last:"Vaea",    num:91, pos:"DL", team:"SAMPLE", sample:true},
+  {last:"Talamoni",num:44, pos:"LB", team:"SAMPLE", sample:true},
+  {last:"Dunn",    num:52, pos:"LB", team:"SAMPLE", sample:true},
+  {last:"Fifita",  num:24, pos:"CB", team:"SAMPLE", sample:true},
+  {last:"Reed",    num:21, pos:"CB", team:"SAMPLE", sample:true},
+  {last:"Marsh",   num:33, pos:"S",  team:"SAMPLE", sample:true},
+  {last:"Kaufusi", num:9,  pos:"S",  team:"SAMPLE", sample:true},
+  {last:"Barton",  num:73, pos:"OL", team:"SAMPLE", sample:true},
+  {last:"Hall",    num:41, pos:"K",  team:"SAMPLE", sample:true},
+  {last:"Lund",    num:15, pos:"P",  team:"SAMPLE", sample:true},
+  {last:"Pope",    num:47, pos:"LS", team:"SAMPLE", sample:true},
+  {last:"Vincent", num:14, pos:"RET",team:"SAMPLE", sample:true}
+];
+function allBoardPlayers(){ return (S.roster||[]).concat(SAMPLE_PLAYERS); }
+function playersForPos(pos){ return allBoardPlayers().filter(p=>p.pos===pos); }
+
+// ---- Org data (sample / editable): conference -> division -> teams ----
+// Eagles + Utah Utes kept as example seeds; all clearly fictional/sample groupings.
+const ORG = [
+  {conf:"NFC", divisions:[
+    {id:"nfc-e",name:"NFC East", teams:["Eagles","Cowboys","Giants","Commanders"]},
+    {id:"nfc-w",name:"NFC West", teams:["49ers","Seahawks","Rams","Cardinals"]}
+  ]},
+  {conf:"AFC", divisions:[
+    {id:"afc-e",name:"AFC East", teams:["Bills","Dolphins","Patriots","Jets"]},
+    {id:"afc-n",name:"AFC North",teams:["Ravens","Bengals","Browns","Steelers"]}
+  ]},
+  {conf:"Big 12", divisions:[
+    {id:"b12",  name:"Big 12",   teams:["Utes","Cougars","Bears","Buffaloes"]}
+  ]}
+];
+function allDivisions(){ const out=[]; ORG.forEach(c=>c.divisions.forEach(d=>out.push(Object.assign({conf:c.conf}, d)))); return out; }
+function teamDivision(team){ for(const c of ORG) for(const d of c.divisions) if(d.teams.includes(team)) return Object.assign({conf:c.conf}, d); return null; }
+
+// ---- small utils reused from core: shuffle, randInt, clampInt already defined ----
+function decoyCount(dist){ return [0,1,2,3][clampInt(dist,0,3)]; }
+function slotCount(len){ return clampInt(len,3,9); }
+
+/* -------------------- trial builders -------------------- */
+function buildBoardTrial(layout, dialsArg){
+  layout = layout || boardLayout;
+  const d = dialsArg || S.dials;
+  return layout==="org" ? buildOrgTrial(d) : buildFieldTrial(d);
+}
+
+function buildFieldTrial(d){
+  // pick a target slot that actually has at least one player available
+  const usable = FIELD_SLOTS.filter(sl=>playersForPos(sl.pos).length>0);
+  const target = usable[randInt(0, usable.length-1)];
+  const pool = playersForPos(target.pos);
+  const player = pool[randInt(0,pool.length-1)];
+
+  // visible slots: target + distractors (count by len, closeness by dist)
+  let others = FIELD_SLOTS.filter(sl=>sl.id!==target.id);
+  if(d.dist>=2) others.sort((a,b)=> (a.group===target.group?-1:0) - (b.group===target.group?-1:0));
+  else others = shuffle(others);
+  const need = Math.max(0, slotCount(d.len)-1);
+  const slots = [target].concat(others.slice(0, need));
+  const visSlots = shuffle(slots).map(sl=>({id:sl.id,label:sl.label,sub:sl.group,group:sl.group,pos:sl.pos}));
+
+  // tokens: target player + decoy players (count by dist)
+  const tokens = [tokenFromPlayer(player)];
+  const decoys = shuffle(allBoardPlayers().filter(p=>!(p.last===player.last&&p.num===player.num)));
+  for(let i=0;i<decoyCount(d.dist)&&i<decoys.length;i++) tokens.push(tokenFromPlayer(decoys[i]));
+
+  const call = fieldCall(player, target);
+  return { layout:"field", audioText:call.audio, spoken:call.spoken,
+    tokens:shuffle(tokens), slots:visSlots,
+    targetTokenId:tokens[0].id, targetSlotId:target.id, targetSlotLabel:target.label+" ("+target.group+")",
+    dials:clone(d), createdAt:Date.now() };
+}
+function tokenFromPlayer(p){ return {id:"tk_"+p.last+"_"+p.num, label:p.last, sub:"#"+p.num, kind:"player", pos:p.pos}; }
+function fieldCall(player, slot){
+  const pl = POSLONG[slot.pos]||slot.pos;
+  const tpl = [
+    {a:"Put "+player.last+" at "+pl+".", s:"Put "+player.last+" at "+pl+"."},
+    {a:player.last+" lines up at "+pl+".", s:player.last+" lines up at "+pl+"."},
+    {a:"Line up "+player.last+" at "+pl+".", s:"Line up "+player.last+" at "+pl+"."}
+  ];
+  const t = tpl[randInt(0,tpl.length-1)];
+  return {audio:t.a, spoken:t.s};
+}
+
+function buildOrgTrial(d){
+  const kind = Math.random()<0.5 ? "team" : "player";
+  if(kind==="team"){
+    const divs = allDivisions();
+    const target = divs[randInt(0,divs.length-1)];
+    const team = target.teams[randInt(0,target.teams.length-1)];
+    let others = divs.filter(x=>x.id!==target.id);
+    if(d.dist>=2) others.sort((a,b)=> (a.conf===target.conf?-1:0)-(b.conf===target.conf?-1:0));
+    else others = shuffle(others);
+    const need = Math.max(0, slotCount(d.len)-1);
+    const slots = shuffle([target].concat(others.slice(0,need)))
+      .map(x=>({id:x.id,label:x.name,sub:x.conf,group:x.conf}));
+    const tokens=[{id:"tm_"+team,label:team,sub:"team",kind:"team"}];
+    const otherTeams = shuffle(divs.flatMap(x=>x.teams).filter(t=>t!==team));
+    for(let i=0;i<decoyCount(d.dist)&&i<otherTeams.length;i++) tokens.push({id:"tm_"+otherTeams[i],label:otherTeams[i],sub:"team",kind:"team"});
+    return { layout:"org", audioText:"Place the "+team+" in the "+target.name+".", spoken:"Place the "+team+" in the "+target.name+".",
+      tokens:shuffle(tokens), slots, targetTokenId:tokens[0].id, targetSlotId:target.id, targetSlotLabel:target.name,
+      dials:clone(d), createdAt:Date.now() };
+  } else {
+    const spots=[ {id:"QB",pos:"QB"},{id:"RB",pos:"RB"},{id:"WR",pos:"WR"},{id:"TE",pos:"TE"},{id:"K",pos:"K"} ];
+    // choose a player from roster/sample whose pos is one of the spots
+    const cand = allBoardPlayers().filter(p=>spots.some(sp=>sp.pos===p.pos));
+    const player = cand.length ? cand[randInt(0,cand.length-1)] : {last:"Hurts",num:1,pos:"QB"};
+    const target = spots.find(sp=>sp.pos===player.pos) || spots[0];
+    let others = spots.filter(sp=>sp.id!==target.id); others=shuffle(others);
+    const need=Math.max(0, slotCount(d.len)-1);
+    const slots = shuffle([target].concat(others.slice(0,need)))
+      .map(sp=>({id:sp.id,label:POSLONG[sp.pos]||sp.pos,sub:"roster spot",group:"ROSTER SPOTS",pos:sp.pos}));
+    const tokens=[tokenFromPlayer(player)];
+    const decoys=shuffle(cand.filter(p=>!(p.last===player.last&&p.num===player.num)));
+    for(let i=0;i<decoyCount(d.dist)&&i<decoys.length;i++) tokens.push(tokenFromPlayer(decoys[i]));
+    return { layout:"org", audioText:"Put "+player.last+" at "+(POSLONG[player.pos]||player.pos)+".",
+      spoken:"Put "+player.last+" at "+(POSLONG[player.pos]||player.pos)+".",
+      tokens:shuffle(tokens), slots, targetTokenId:tokens[0].id, targetSlotId:target.id, targetSlotLabel:POSLONG[player.pos]||player.pos,
+      dials:clone(d), createdAt:Date.now() };
+  }
+}
+
+/* -------------------- session + rendering -------------------- */
+function startBoard(layout){
+  if(layout) boardLayout=layout;
+  SESSION = { id:"s"+Date.now(), startedAt:Date.now(), trials:0, correct:0, mode:"board-"+boardLayout };
+  showView("board");
+  nextBoardTrial();
+}
+function boardFinish(){ Speech.stop(); SESSION=null; showView("home"); }
+
+function nextBoardTrial(){
+  BCUR = buildBoardTrial();
+  bRuntime = { shownAt:Date.now(), audioEndedAt:0, firstAt:0, latencyMs:0, replays:0, cueLevel:0, selectedToken:null };
+  renderBoard();
+  el("bLayoutPill").textContent = boardLayout==="org" ? "Depth Chart" : "Field";
+  el("bProgressPill").textContent = "Placed: " + (SESSION?SESSION.correct:0);
+  updateInputToggleLabel();
+  if(S.dials.audio<=2){ setTimeout(()=>boardPlay(true), 250); }
+  else { el("bCueLine").textContent = "Tap ▶ when you're ready to hear the call."; }
+}
+
+function renderBoard(){
+  el("bPrompt").textContent = boardLayout==="org" ? "Listen, then place it on the depth chart" : "Listen, then place the player";
+  el("bFeedback").textContent=""; el("bFeedback").className="feedback";
+  const card = el("boardCard");
+  card.classList.remove("bmotor-0","bmotor-1","bmotor-2");
+  card.classList.add("bmotor-"+clampInt(S.dials.motor,0,2));
+
+  // slots grouped by .group (preserve first-seen order)
+  const groups=[]; const gmap={};
+  BCUR.slots.forEach(sl=>{ if(!gmap[sl.group]){ gmap[sl.group]=[]; groups.push(sl.group);} gmap[sl.group].push(sl); });
+  const wrap = el("bSlots"); wrap.innerHTML="";
+  wrap.className = "units" + (groups.length>=3?" three":"");
+  groups.forEach(g=>{
+    const u=document.createElement("div"); u.className="unit";
+    const h=document.createElement("h4"); h.textContent=g; u.appendChild(h);
+    const sp=document.createElement("div"); sp.className="spots";
+    gmap[g].forEach(sl=>{
+      const el2=document.createElement("div");
+      el2.className="slot-spot"; el2.dataset.slot=sl.id;
+      el2.innerHTML='<span class="lbl">'+sl.label+'</span>'+(sl.sub?'<span class="sub">'+sl.sub+'</span>':'');
+      el2.addEventListener("click", ()=>onSlotClick(sl.id));
+      el2.addEventListener("dragover", (e)=>{ e.preventDefault(); el2.classList.add("drop-hot"); });
+      el2.addEventListener("dragleave", ()=>el2.classList.remove("drop-hot"));
+      el2.addEventListener("drop", (e)=>{ e.preventDefault(); el2.classList.remove("drop-hot"); if(bRuntime.selectedToken) placeToken(bRuntime.selectedToken, sl.id, "drag"); });
+      sp.appendChild(el2);
+    });
+    u.appendChild(sp); wrap.appendChild(u);
+  });
+
+  // token bank
+  const bank = el("bBank"); bank.innerHTML="";
+  const dragOn = S.settings.inputMethod==="drag";
+  BCUR.tokens.forEach(tk=>{
+    const b=document.createElement("div");
+    b.className="token"; b.dataset.token=tk.id;
+    b.setAttribute("role","button"); b.setAttribute("aria-label",tk.label);
+    b.innerHTML='<span>'+tk.label+'</span>'+(tk.sub?'<span class="num">'+tk.sub+'</span>':'');
+    b.setAttribute("draggable", dragOn?"true":"false");
+    b.addEventListener("click", ()=>onTokenTap(tk.id));
+    b.addEventListener("dragstart", (e)=>{ bRuntime.selectedToken=tk.id; b.classList.add("dragging"); if(e.dataTransfer){try{e.dataTransfer.setData("text/plain",tk.id);}catch(_){}} });
+    b.addEventListener("dragend", ()=>b.classList.remove("dragging"));
+    // pointer fallback for touch drag
+    b.addEventListener("pointerdown", ()=>{ if(S.settings.inputMethod==="drag"){ bRuntime.selectedToken=tk.id; bRuntime._dragging=true; b.classList.add("dragging"); markBoardFirst(); } });
+    bank.appendChild(b);
+  });
+}
+
+function onTokenTap(tokenId){
+  markBoardFirst();
+  bRuntime.selectedToken = tokenId;
+  document.querySelectorAll(".token.selected").forEach(t=>t.classList.remove("selected"));
+  const t = document.querySelector('.token[data-token="'+cssEsc(tokenId)+'"]');
+  if(t) t.classList.add("selected");
+  el("bCueLine").textContent = "Now tap the right spot.";
+}
+function onSlotClick(slotId){
+  if(!bRuntime.selectedToken){ el("bFeedback").textContent="Pick a player first, then tap a spot."; el("bFeedback").className="feedback tryagain"; return; }
+  placeToken(bRuntime.selectedToken, slotId, S.settings.inputMethod==="drag"?"drag":"tap");
+}
+function cssEsc(s){ return String(s).replace(/["\\]/g,"\\$&"); }
+
+function markBoardFirst(){
+  if(!bRuntime.firstAt){
+    const base = bRuntime.audioEndedAt || bRuntime.shownAt;
+    bRuntime.firstAt = Date.now();
+    bRuntime.latencyMs = Math.max(0, bRuntime.firstAt - base);
+  }
+}
+
+/* -------------------- placement + scoring + logging -------------------- */
+function placeToken(tokenId, slotId, method){
+  if(!BCUR) return;
+  markBoardFirst();
+  const correct = (tokenId===BCUR.targetTokenId && slotId===BCUR.targetSlotId);
+  const rec = logBoardTrial(correct, method, tokenId, slotId);
+  if(SESSION){ SESSION.trials++; if(correct) SESSION.correct++; el("bProgressPill").textContent="Placed: "+SESSION.correct; }
+
+  const tokenEl = document.querySelector('.token[data-token="'+cssEsc(tokenId)+'"]');
+  const slotEl  = document.querySelector('.slot-spot[data-slot="'+cssEsc(slotId)+'"]');
+
+  if(correct){
+    if(slotEl && tokenEl){ slotEl.classList.add("filled"); tokenEl.classList.add("snapped"); tokenEl.classList.remove("selected"); tokenEl.setAttribute("draggable","false"); slotEl.appendChild(tokenEl); }
+    bRuntime.selectedToken=null;
+    el("bFeedback").textContent="✅ Good call!";
+    el("bFeedback").className="feedback good";
+    Speech.say("Good call. "+BCUR.spoken, 0.9);
+    autoAdjust();
+    setTimeout(()=>{ if(SESSION) nextBoardTrial(); }, 1300);
+  } else {
+    // errorless: no penalty — return token, gentle nudge, offer cue
+    if(tokenEl){ tokenEl.classList.remove("dragging"); }
+    if(slotEl){ slotEl.style.borderColor="var(--warn)"; setTimeout(()=>slotEl.style.borderColor="",1000); }
+    el("bFeedback").textContent="Not that spot — tap 💡 Help, then try again.";
+    el("bFeedback").className="feedback tryagain";
+  }
+  bRuntime._dragging=false;
+  return rec;
+}
+
+function logBoardTrial(correct, method, tokenId, slotId){
+  const rt=bRuntime, d=BCUR.dials;
+  const rec = {
+    id:"b"+Date.now()+"_"+Math.floor(Math.random()*1e4),
+    ts:new Date().toISOString(),
+    sessionId: SESSION?SESSION.id:null,
+    stage:"board",
+    sentence: BCUR.spoken,
+    targetLength: 1,
+    correct: !!correct,
+    accuracy: correct?1:0,
+    latencyMs: rt.latencyMs||0,
+    completionMs: Date.now()-(rt.audioEndedAt||rt.shownAt),
+    replays: rt.replays,
+    cueLevel: rt.cueLevel,
+    dialLen:d.len, dialAudio:d.audio, dialDist:d.dist, dialMotor:d.motor,
+    player: (BCUR.tokens.find(t=>t.id===tokenId)||{}).label || "",
+    mode: "board-"+BCUR.layout,
+    targetSlot: BCUR.targetSlotLabel,
+    inputMethod: method
+  };
+  S.log.push(rec); DB.save("log", S.log);
+  return rec;
+}
+
+/* -------------------- audio + cues -------------------- */
+function boardPlay(isAuto){
+  if(!BCUR) return;
+  if(!isAuto) bRuntime.replays++;
+  el("bPlay").classList.add("speaking"); el("bPause").classList.remove("hidden");
+  el("bCueLine").textContent="🔊 Listening… replay as many times as you like.";
+  Speech.say(BCUR.audioText, S.settings.audioSpeed, ()=>{
+    el("bPlay").classList.remove("speaking"); el("bPause").classList.add("hidden");
+    if(!bRuntime.audioEndedAt) bRuntime.audioEndedAt=Date.now();
+    el("bCueLine").textContent = S.settings.inputMethod==="drag" ? "Drag the player onto the right spot." : "Tap the player, then tap the spot.";
+  });
+}
+function boardReplay(){ boardPlay(false); }
+function boardSlow(){ bRuntime.replays++; Speech.say(BCUR.audioText, 0.55); }
+function boardPause(){ if(Speech.speaking){ Speech.pause(); el("bPause").textContent="▶ Resume"; } else { Speech.resume(); el("bPause").textContent="⏸ Pause"; } }
+
+function boardCue(){
+  bRuntime.cueLevel = Math.min(4, bRuntime.cueLevel+1);
+  const lvl=bRuntime.cueLevel;
+  clearBoardHint();
+  if(lvl===1){ el("bCueLine").textContent="Listen again, slowly."; Speech.say(BCUR.audioText,0.5); return; }
+  const slotEl = document.querySelector('.slot-spot[data-slot="'+cssEsc(BCUR.targetSlotId)+'"]');
+  if(lvl===2){ el("bCueLine").textContent="The right spot is highlighted."; if(slotEl) slotEl.classList.add("target-hint"); }
+  else if(lvl===3){ el("bCueLine").textContent='The spot is: '+BCUR.targetSlotLabel; if(slotEl) slotEl.classList.add("target-hint"); }
+  else { el("bCueLine").textContent="Place "+((BCUR.tokens.find(t=>t.id===BCUR.targetTokenId)||{}).label||"the player")+" on "+BCUR.targetSlotLabel+"."; if(slotEl) slotEl.classList.add("target-hint"); Speech.say(BCUR.audioText,0.6); }
+}
+function clearBoardHint(){ document.querySelectorAll(".slot-spot.target-hint").forEach(s=>s.classList.remove("target-hint")); }
+
+/* -------------------- input-method toggle -------------------- */
+function updateInputToggleLabel(){
+  const drag = S.settings.inputMethod==="drag";
+  const b=el("bInputToggle"); if(b) b.textContent = drag ? "🖐️ Drag mode" : "✋ Tap mode";
+}
+function toggleInputMethod(){
+  S.settings.inputMethod = S.settings.inputMethod==="drag" ? "tap" : "drag";
+  DB.save("settings", S.settings);
+  updateInputToggleLabel();
+  if(BCUR) renderBoard();  // re-render so draggable state updates
+}
+
+/* -------------------- wiring -------------------- */
+function wireBoard(){
+  el("openBoardField").addEventListener("click", ()=>{ warmSpeech(); startBoard("field"); });
+  el("openBoardOrg").addEventListener("click", ()=>{ warmSpeech(); startBoard("org"); });
+  el("bPlay").addEventListener("click", ()=>{ warmSpeech(); boardReplay(); });
+  el("bReplay").addEventListener("click", boardReplay);
+  el("bSlow").addEventListener("click", boardSlow);
+  el("bPause").addEventListener("click", boardPause);
+  el("bCue").addEventListener("click", boardCue);
+  el("endBoard").addEventListener("click", boardFinish);
+  el("bInputToggle").addEventListener("click", toggleInputMethod);
+  // settings input toggle
+  document.querySelectorAll("#inputToggle button").forEach(b=> b.addEventListener("click", ()=>{
+    S.settings.inputMethod=b.dataset.input;
+    document.querySelectorAll("#inputToggle button").forEach(x=>x.classList.toggle("btn-primary", x===b));
+    DB.save("settings", S.settings);
+  }));
+  // pointer-drop fallback (touch drag): resolve slot under finger on release
+  if(typeof document!=="undefined"){
+    document.addEventListener("pointerup", (e)=>{
+      if(!bRuntime || !bRuntime._dragging) return;
+      bRuntime._dragging=false;
+      let slotId=null;
+      if(document.elementFromPoint){
+        let node = document.elementFromPoint(e.clientX, e.clientY);
+        while(node && !(node.dataset && node.dataset.slot)) node=node.parentElement;
+        if(node && node.dataset) slotId=node.dataset.slot;
+      }
+      document.querySelectorAll(".token.dragging").forEach(t=>t.classList.remove("dragging"));
+      if(slotId && bRuntime.selectedToken) placeToken(bRuntime.selectedToken, slotId, "drag");
+    });
+  }
+}
+
+// reflect saved input method in the settings buttons when settings render
+if(typeof renderSettings==="function"){
+  const _rs = renderSettings;
+  renderSettings = function(){ _rs(); document.querySelectorAll("#inputToggle button").forEach(b=> b.classList.toggle("btn-primary", b.dataset.input===S.settings.inputMethod)); };
+}
+
+// alias used by test hooks / external callers
+function selectToken(id){ return onTokenTap(id); }
+
+/* ---- test hooks (used only by the offline verification harness) ---- */
+if(typeof window!=="undefined"){
+  window.GDW = {
+    S, DB, DEFAULTS, buildTrial, autoAdjust, submitTrial, nextTrial, startSession,
+    toCSV, buildPrintSummary, hashCode, recentStats, get CUR(){return CUR;}, get RT(){return trialRuntime;},
+    set stage(v){S.stage=v;}, showView, renderTherapist, lockPick,
+    buildBoardTrial, placeToken, startBoard, nextBoardTrial, selectToken, renderBoard,
+    setInputMethod(m){S.settings.inputMethod=m;DB.save("settings",S.settings);},
+    setBoardLayout(l){boardLayout=l;}, get BCUR(){return BCUR;}, get BRT(){return bRuntime;}, get boardLayout(){return boardLayout;}
+  };
+}
+</script>
+</body>
+</html>
